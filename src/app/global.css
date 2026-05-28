@@ -89,3 +89,30 @@ body {
 .grid-item-enter {
   animation: fadeInScale 0.5s ease-out forwards;
 }
+
+@keyframes hintType {
+  from {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.draw-hint-delayed {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+}
+
+.draw-hint-word {
+  display: inline-block;
+  white-space: nowrap;
+  opacity: 0;
+  clip-path: inset(0 100% 0 0);
+  animation: hintType var(--hint-duration, 0.5s) steps(var(--hint-steps, 12), end)
+    var(--hint-delay, 2.2s) forwards;
+  will-change: clip-path, opacity;
+}

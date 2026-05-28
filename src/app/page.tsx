@@ -10,6 +10,7 @@ import Header from "@/components/header";
 import ISRDebug from "@/components/ISRDebug";
 import ProjectsListWrapper from "@/components/ProjectsListWrapper";
 import DrawingCanvasWrapper from "@/components/DrawingCanvasWrapper";
+import DrawHint from "@/components/DrawHint";
 
 /**
  * Homepage del sito con supporto ISR
@@ -43,6 +44,7 @@ export default async function Home() {
     <>
       <DrawingCanvasWrapper />
       <Header />
+      <DrawHint />
       {/* Render other slices first */}
       {otherSlices.length > 0 && <SliceZone slices={otherSlices} components={components} />}
       
