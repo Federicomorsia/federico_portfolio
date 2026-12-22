@@ -42,7 +42,7 @@ export default function ThemeStudio({ initialTheme }: { initialTheme: Theme }) {
     applyTheme(frame.current?.contentDocument?.documentElement, theme);
   });
 
-  // Uscendo dalla pagina si torna ai colori del foglio /theme.css
+  // Uscendo dalla pagina si torna ai colori salvati nell'HTML
   useEffect(
     () => () => VARS.forEach((v) => document.documentElement.style.removeProperty(v)),
     [],
@@ -123,7 +123,7 @@ export default function ThemeStudio({ initialTheme }: { initialTheme: Theme }) {
           {status === "saving" ? "Salvo…" : "Salva tema"}
         </button>
         <span className="text-primary opacity-70">
-          {status === "saved" && "Salvato. Sul sito arriva entro 30 secondi."}
+          {status === "saved" && "Salvato."}
           {status === "error" && "Errore nel salvataggio, riprova."}
           {status === "idle" && dirty && "Modifiche non salvate"}
         </span>

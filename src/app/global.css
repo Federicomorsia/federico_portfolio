@@ -12,7 +12,7 @@
 
 /* Variabili colori globali */
 :root {
-  /* Valori di default (preset "acid"). Il tema salvato li sovrascrive tramite /theme.css */
+  /* Valori di default (preset "acid"). Il tema salvato li sovrascrive con lo <style> inserito nel layout */
   --color-background: #EFEFEF;
   --color-primary: #BBDAF7;     /* Bianco per il testo principale con effetto difference */
   --color-secondary: #FFFFFF;   /* Bianco per testo secondario */

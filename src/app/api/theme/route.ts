@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { readTheme, writeTheme } from "@/lib/themeStore";
 import { parseTheme } from "@/lib/theme";
 
@@ -15,6 +16,8 @@ export async function POST(request: NextRequest) {
   }
   try {
     await writeTheme(theme);
+    // Rigenera tutte le pagine (condividono il layout) con i nuovi colori
+    revalidatePath("/", "layout");
     return NextResponse.json(theme);
   } catch (error) {
     console.error("Salvataggio tema fallito:", error);

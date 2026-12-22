@@ -5,8 +5,8 @@ import { DEFAULT_THEME, parseTheme, type Theme } from "./theme";
 
 const STORE = "site-theme";
 const KEY = "current";
-// Oltre questo tempo si rinuncia e si usano i colori di default:
-// /theme.css blocca il rendering, quindi non deve mai restare appeso.
+// Oltre questo tempo si rinuncia e si usano i colori di default,
+// così la generazione delle pagine non resta mai appesa.
 const READ_TIMEOUT_MS = 1500;
 // In locale (next dev senza Netlify) il tema finisce in questo file
 const LOCAL_FILE = path.join(process.cwd(), ".theme.local.json");

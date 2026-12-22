@@ -6,6 +6,8 @@ import Script from 'next/script'
 import Footer from "@/components/footer";
 
 import "./global.css";
+import { readTheme } from "@/lib/themeStore";
+import { themeToCss } from "@/lib/theme";
 
 const jetbrainsMono = localFont({
   src: [
@@ -34,16 +36,19 @@ const jetbrainsMono = localFont({
 })
 
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Letto quando la pagina viene generata (build o ISR), non a ogni visita
+  const theme = await readTheme();
+
   return (
     <html lang="en" className={`${jetbrainsMono.variable} font-mono`}>
       <head>
-        {/* Colori del tema scelto dalla pagina nascosta */}
-        <link rel="stylesheet" href="/theme.css" precedence="default" />
+        {/* Colori del tema scelto dalla pagina nascosta, scritti direttamente nell'HTML */}
+        <style dangerouslySetInnerHTML={{ __html: themeToCss(theme) }} />
       </head>
       <body className="min-h-screen flex flex-col p-4 md:p-8 bg-background">
         <main className="flex-1">
