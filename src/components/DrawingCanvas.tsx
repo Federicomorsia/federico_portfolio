@@ -163,7 +163,7 @@ const DrawingCanvas = () => {
   const strokePaths = strokes.map((stroke, index) => {
     const outlinePoints = getStroke(stroke.points, { ...strokeOptions, last: true });
     const pathData = getSvgPathFromStroke(outlinePoints);
-    return <path key={index} d={pathData} fill="#02f713" />;
+    return <path key={index} d={pathData} style={{ fill: "var(--color-accent)" }} />;
   });
 
   // Genera il path per lo stroke corrente
@@ -171,7 +171,7 @@ const DrawingCanvas = () => {
   if (currentStroke && currentStroke.points.length > 1) {
     const outlinePoints = getStroke(currentStroke.points, { ...strokeOptions, last: false });
     const pathData = getSvgPathFromStroke(outlinePoints);
-    currentPath = <path d={pathData} fill="#02f713" />;
+    currentPath = <path d={pathData} style={{ fill: "var(--color-accent)" }} />;
   }
 
   return (

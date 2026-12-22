@@ -13,10 +13,10 @@ module.exports = {
         'mono': ['var(--font-jetbrains-mono)', 'monospace'],
       },
       colors: {
-        primary: '#BBDAF7',
+        primary: 'var(--color-primary)',
         secondary: '#FFFFFF',
-        accent: '#02f713',
-        background: '#000000',
+        accent: 'var(--color-accent)',
+        background: 'var(--color-background)',
       },
     },
   },

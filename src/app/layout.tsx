@@ -41,7 +41,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${jetbrainsMono.variable} font-mono`}>
-      <body className="min-h-screen flex flex-col p-4 md:p-8 bg-white">
+      <head>
+        {/* Colori del tema scelto dalla pagina nascosta */}
+        <link rel="stylesheet" href="/theme.css" precedence="default" />
+      </head>
+      <body className="min-h-screen flex flex-col p-4 md:p-8 bg-background">
         <main className="flex-1">
           {children}
         </main>

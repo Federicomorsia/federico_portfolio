@@ -12,9 +12,11 @@
 
 /* Variabili colori globali */
 :root {
+  /* Valori di default (preset "acid"). Il tema salvato li sovrascrive tramite /theme.css */
+  --color-background: #EFEFEF;
   --color-primary: #BBDAF7;     /* Bianco per il testo principale con effetto difference */
   --color-secondary: #FFFFFF;   /* Bianco per testo secondario */
-  --color-accent: #02f713;      /* Grigio per gli hover/accent - creerà contrasto con difference */
+  --color-accent: #2D00FB;      /* Grigio per gli hover/accent - creerà contrasto con difference */
 }
 
 /* Apply font weight globally */
