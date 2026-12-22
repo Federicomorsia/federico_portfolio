@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
-import { readTheme, writeTheme } from "@/lib/themeStore";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { readTheme, writeTheme, THEME_CACHE_TAG } from "@/lib/themeStore";
 import { parseTheme } from "@/lib/theme";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +16,8 @@ export async function POST(request: NextRequest) {
   }
   try {
     await writeTheme(theme);
-    // Rigenera tutte le pagine (condividono il layout) con i nuovi colori
+    // Svuota la cache della lettura del tema e rigenera tutte le pagine (condividono il layout)
+    revalidateTag(THEME_CACHE_TAG);
     revalidatePath("/", "layout");
     return NextResponse.json(theme);
   } catch (error) {
