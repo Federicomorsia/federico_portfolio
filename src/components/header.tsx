@@ -23,7 +23,7 @@ const Header: FC = async () => {
           field={headerSlice.primary.RichText}
           components={{
             heading1: ({ children }) => (
-              <h1 className="text-base sm:text-lg md:text-2xl lg:text-3xl xl:text-4xl text-primary !leading-normal font-mono">
+              <h1 className="text-display text-primary font-sans">
                 {children}
               </h1>
             ),

@@ -59,7 +59,7 @@ const ProjectsListWrapper: FC<ProjectsListWrapperProps> = ({ projects }) => {
     <>
       {/* Toggle buttons - styled like list items */}
       <div className="fixed z-[9999] mb-4 md:mb-8" style={{ mixBlendMode: 'difference' }}>
-        <div className="text-base sm:text-lg md:text-2xl lg:text-3xl xl:text-4xl">
+        <div className="text-display">
           <button
             onClick={() => {
               console.log('Switching to list view');
@@ -109,7 +109,7 @@ const ProjectsListWrapper: FC<ProjectsListWrapperProps> = ({ projects }) => {
                       className="w-full h-auto object-contain max-h-64 transition-all"
                     />
                   </div>
-                  <div className="text-sm text-primary group-hover:text-accent mt-2 transition-colors" style={{ mixBlendMode: 'difference', fontWeight: 'var(--font-weight-mobile)' }}>
+                  <div className="text-small text-primary group-hover:text-accent mt-2 transition-colors" style={{ mixBlendMode: 'difference', fontWeight: 'var(--font-weight-mobile)' }}>
                     {title}
                   </div>
                 </div>

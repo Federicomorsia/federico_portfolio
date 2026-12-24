@@ -24,11 +24,10 @@ body {
   font-weight: 400;
 }
 
-/* Mobile font weight */
-@media (max-width: 768px) {
-  body {
-    font-weight: 600;
-  }
+/* Testo in corsivo: usa il corsivo originale di Diatype (file separato, caricato solo se serve) */
+:where(em, i, cite, .italic) {
+  font-family: var(--font-diatype-italic), var(--font-diatype), system-ui, sans-serif;
+  font-style: italic;
 }
 
 /* Classi personalizzate per i colori */
@@ -117,4 +116,120 @@ body {
   animation: hintType var(--hint-duration, 0.5s) steps(var(--hint-steps, 12), end)
     var(--hint-delay, 2.2s) forwards;
   will-change: clip-path, opacity;
+}
+
+/* Loading della prima visita (IntroLoader) */
+.intro-seen .intro {
+  display: none;
+}
+
+.intro {
+  /* Paracadute: se il JavaScript non parte, il loading sparisce comunque */
+  animation: introFailsafe 0.3s ease 8s forwards;
+}
+
+@keyframes introFailsafe {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+.intro-face {
+  position: relative;
+  /* Su telefono la faccia è la più grande possibile lasciando spazio ai due testi
+     (~230px tra testi, spazi e margini; 1.14 = altezza/larghezza del fotogramma) */
+  height: clamp(84px, min(40vw, calc((100vw - 230px) * 1.14)), 190px);
+  transform: scale(0);
+  will-change: transform;
+}
+
+@media (min-width: 640px) {
+  .intro-face {
+    height: clamp(165px, 27vh, 240px);
+  }
+}
+
+.intro-frame {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+}
+
+.intro-word {
+  white-space: nowrap;
+  opacity: 0;
+  clip-path: inset(0 100% 0 0);
+}
+
+/* Entrambi i testi si scrivono dal centro (accanto alla faccia) verso l'esterno */
+.intro-word-left {
+  clip-path: inset(0 0 0 100%);
+}
+
+.intro-run .intro-word {
+  animation: introRevealRight var(--hint-duration, 0.5s) steps(var(--hint-steps, 12), end)
+    var(--hint-delay, 0s) forwards;
+}
+
+.intro-run .intro-word-left {
+  animation-name: introRevealLeft;
+}
+
+/* All'uscita si cancellano dall'esterno verso la faccia */
+.intro-run.intro-exit .intro-word {
+  animation: introHideRight 0.35s steps(var(--hint-steps, 12), end) forwards;
+}
+
+.intro-run.intro-exit .intro-word-left {
+  animation-name: introHideLeft;
+}
+
+@keyframes introHideRight {
+  from {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+@keyframes introHideLeft {
+  from {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 100%);
+  }
+}
+
+@keyframes introRevealRight {
+  from {
+    opacity: 1;
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes introRevealLeft {
+  from {
+    opacity: 1;
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* Durante il loading la scritta "draw something" della home aspetta la fine */
+.intro-playing .draw-hint-word {
+  animation-delay: calc(var(--hint-delay, 2.2s) + 2.8s);
 }

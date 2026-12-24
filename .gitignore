@@ -40,3 +40,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 .theme.local.json
+
+# file sorgente pesanti (scan 3D, video reference)
+/reference/

@@ -21,7 +21,7 @@ const Footer: FC = async () => {
           field={footerSlice.primary?.FooterText}
           components={{
             paragraph: ({ children }) => (
-              <p className="text-sm text-primary">
+              <p className="text-small text-primary">
                 {children}
               </p>
             ),

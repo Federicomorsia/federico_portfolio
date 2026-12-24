@@ -39,7 +39,7 @@ const DrawHint = () => {
 
   return (
     <div
-      className="draw-hint-delayed fixed left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 text-sm text-primary pointer-events-none"
+      className="draw-hint-delayed fixed left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 text-small text-primary pointer-events-none"
       style={{ mixBlendMode: 'difference' }}
     >
       <span className="draw-hint-word" style={firstBlockStyle}>
