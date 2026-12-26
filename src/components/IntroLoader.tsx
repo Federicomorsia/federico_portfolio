@@ -21,7 +21,15 @@ const SWAY_DURATION = 2.5; // un'unica rotazione di 180°: dal profilo sinistro 
 // La testa inizia a rimpicciolirsi quando la rotazione sta rallentando (al 72%)
 const EXIT_START = SWAY_START + SWAY_DURATION * 0.72;
 const EXIT_DURATION = 0.75;
-const TEXT_EXIT_START = EXIT_START + 0.1;
+// Testi, misurati fotogramma per fotogramma sul video di riferimento (reference/loading.mov):
+// ogni scritta esce da dietro un bordo invisibile sul lato verso la faccia, scorrendo
+// di tutta la sua larghezza con una frenata esponenziale (easeOutExpo, ~1 s);
+// all'uscita rientra dietro lo stesso bordo accelerando (easeInExpo, 0,5 s)
+// e finisce mentre la faccia è ormai piccola.
+const TEXT_IN_START = 0;
+const TEXT_IN_DURATION = 1;
+const TEXT_EXIT_DURATION = 0.5;
+const TEXT_EXIT_START = EXIT_START + EXIT_DURATION - TEXT_EXIT_DURATION - 0.1;
 const FADE_START = EXIT_START + EXIT_DURATION - 0.2;
 const FADE_DURATION = 0.35;
 const TOTAL = FADE_START + FADE_DURATION;
@@ -40,6 +48,8 @@ export const introBootScript = `try{var f=/[?&]intro(=|&|$)/.test(location.searc
 const springIn = (t: number) =>
   1 - (1 + SCALE_IN_SPEED * t) * Math.exp(-SCALE_IN_SPEED * t);
 const easeInCubic = (x: number) => x * x * x;
+const easeOutExpo = (x: number) => (x >= 1 ? 1 : 1 - Math.pow(2, -10 * x));
+const easeInExpo = (x: number) => (x <= 0 ? 0 : Math.pow(2, 10 * (x - 1)));
 const easeInOutSine = (x: number) => -(Math.cos(Math.PI * x) - 1) / 2;
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -56,6 +66,8 @@ export default function IntroLoader() {
   const face = useRef<HTMLDivElement>(null);
   const frameA = useRef<HTMLDivElement>(null);
   const frameB = useRef<HTMLDivElement>(null);
+  const wordLeft = useRef<HTMLSpanElement>(null);
+  const wordRight = useRef<HTMLSpanElement>(null);
   const [done, setDone] = useState(false);
   const pathname = usePathname();
   const startPath = useRef(pathname);
@@ -90,6 +102,16 @@ export default function IntroLoader() {
       }
     };
 
+    // Quanto ogni scritta è nascosta dietro il suo bordo: 0 = tutta fuori, 1 = tutta dentro.
+    // La scritta di sinistra rientra verso destra, quella di destra verso sinistra.
+    const setWords = (hidden: number) => {
+      const h = Math.min(1, Math.max(0, hidden)) * 100;
+      if (wordLeft.current)
+        wordLeft.current.style.transform = `translateX(${h}%)`;
+      if (wordRight.current)
+        wordRight.current.style.transform = `translateX(${-h}%)`;
+    };
+
     const run = () => {
       const el = root.current;
       const head = face.current;
@@ -97,7 +119,6 @@ export default function IntroLoader() {
       el.classList.add("intro-run");
       const start = performance.now();
       const total = reduceMotion ? 1.2 : TOTAL;
-      let exiting = false;
 
       const tick = (now: number) => {
         const t = (now - start) / 1000;
@@ -105,6 +126,7 @@ export default function IntroLoader() {
         if (reduceMotion) {
           head.style.transform = "scale(1)";
           setFrame((FRAMES - 1) / 2); // ferma, frontale
+          setWords(0);
           el.style.opacity = String(1 - clamp01((t - 0.85) / FADE_DURATION));
         } else {
           // Compare da zero con una molla; esce accelerando mentre la rotazione rallenta
@@ -113,11 +135,12 @@ export default function IntroLoader() {
             (1 - easeInCubic(clamp01((t - EXIT_START) / EXIT_DURATION)));
           head.style.transform = `scale(${scale})`;
 
-          // Testi: si cancellano mentre la faccia si rimpicciolisce
-          if (!exiting && t >= TEXT_EXIT_START) {
-            exiting = true;
-            el.classList.add("intro-exit");
-          }
+          // Testi: escono frenando, poi rientrano accelerando mentre la faccia si rimpicciolisce
+          setWords(
+            1 -
+              easeOutExpo(clamp01((t - TEXT_IN_START) / TEXT_IN_DURATION)) +
+              easeInExpo(clamp01((t - TEXT_EXIT_START) / TEXT_EXIT_DURATION)),
+          );
 
           const phase = clamp01((t - SWAY_START) / SWAY_DURATION);
           setFrame((FRAMES - 1) * easeInOutSine(phase));
@@ -165,25 +188,20 @@ export default function IntroLoader() {
     backgroundPosition: framePosition(0), // primo fotogramma: profilo, sguardo a sinistra
   };
 
-  const wordStyle = (delay: number, steps: number) =>
-    ({
-      mixBlendMode: "difference",
-      "--hint-delay": `${delay}s`,
-      "--hint-duration": "0.5s",
-      "--hint-steps": String(steps),
-    }) as CSSProperties;
-
   return (
     <div
       ref={root}
       aria-hidden="true"
       className="intro fixed inset-0 z-[10000] flex items-center justify-center gap-[10px] bg-background px-4 font-sans text-small sm:gap-8 sm:px-8"
     >
-      <span
-        className="intro-word intro-word-left text-primary"
-        style={wordStyle(0.2, 15)}
-      >
-        Federico Morsia
+      {/* Il contenitore taglia la scritta: il bordo verso la faccia è quello da cui esce */}
+      <span className="intro-word" style={{ mixBlendMode: "difference" }}>
+        <span
+          ref={wordLeft}
+          className="intro-word-inner intro-word-left text-primary"
+        >
+          Federico Morsia
+        </span>
       </span>
       <div
         ref={face}
@@ -197,8 +215,13 @@ export default function IntroLoader() {
           style={{ ...layerStyle, opacity: 0 }}
         />
       </div>
-      <span className="intro-word text-primary" style={wordStyle(0.2, 9)}>
-        Portfolio
+      <span className="intro-word" style={{ mixBlendMode: "difference" }}>
+        <span
+          ref={wordRight}
+          className="intro-word-inner intro-word-right text-primary"
+        >
+          Portfolio
+        </span>
       </span>
     </div>
   );

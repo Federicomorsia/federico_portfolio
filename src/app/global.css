@@ -156,77 +156,25 @@ body {
   background-repeat: no-repeat;
 }
 
+/* Testi: ogni scritta sta in un contenitore che la taglia e ne esce scorrendo dal lato
+   verso la faccia (il movimento lo fa IntroLoader.tsx). Prima che parta sono nascoste. */
 .intro-word {
+  display: inline-block;
+  overflow: hidden;
   white-space: nowrap;
-  opacity: 0;
-  clip-path: inset(0 100% 0 0);
 }
 
-/* Entrambi i testi si scrivono dal centro (accanto alla faccia) verso l'esterno */
+.intro-word-inner {
+  display: inline-block;
+  will-change: transform;
+}
+
 .intro-word-left {
-  clip-path: inset(0 0 0 100%);
+  transform: translateX(100%);
 }
 
-.intro-run .intro-word {
-  animation: introRevealRight var(--hint-duration, 0.5s) steps(var(--hint-steps, 12), end)
-    var(--hint-delay, 0s) forwards;
-}
-
-.intro-run .intro-word-left {
-  animation-name: introRevealLeft;
-}
-
-/* All'uscita si cancellano dall'esterno verso la faccia */
-.intro-run.intro-exit .intro-word {
-  animation: introHideRight 0.35s steps(var(--hint-steps, 12), end) forwards;
-}
-
-.intro-run.intro-exit .intro-word-left {
-  animation-name: introHideLeft;
-}
-
-@keyframes introHideRight {
-  from {
-    opacity: 1;
-    clip-path: inset(0 0 0 0);
-  }
-  to {
-    opacity: 1;
-    clip-path: inset(0 100% 0 0);
-  }
-}
-
-@keyframes introHideLeft {
-  from {
-    opacity: 1;
-    clip-path: inset(0 0 0 0);
-  }
-  to {
-    opacity: 1;
-    clip-path: inset(0 0 0 100%);
-  }
-}
-
-@keyframes introRevealRight {
-  from {
-    opacity: 1;
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    opacity: 1;
-    clip-path: inset(0 0 0 0);
-  }
-}
-
-@keyframes introRevealLeft {
-  from {
-    opacity: 1;
-    clip-path: inset(0 0 0 100%);
-  }
-  to {
-    opacity: 1;
-    clip-path: inset(0 0 0 0);
-  }
+.intro-word-right {
+  transform: translateX(-100%);
 }
 
 /* Durante il loading la scritta "draw something" della home aspetta la fine */
