@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { asText, Content } from "@prismicio/client";
 import { SliceZone } from "@prismicio/react";
@@ -7,7 +7,7 @@ import { SliceZone } from "@prismicio/react";
 import { getPage, getAllPageUIDs } from "@/prismicio";
 import { components } from "@/slices";
 import ISRDebug from "@/components/ISRDebug";
-import ProjectsListWrapper from "@/components/ProjectsListWrapper";
+import ProjectsFeed from "@/components/ProjectsFeed";
 
 type Params = { uid: string };
 
@@ -32,6 +32,11 @@ export default async function Page({ params }: { params: Promise<Params> }) {
     notFound();
   }
 
+  // Le pagine dei singoli progetti non esistono più: tutto è nella pagina progetti
+  if (page.data.slices.some((slice) => slice.slice_type === "project_page")) {
+    redirect(`/projects#${uid}`);
+  }
+
   // Check if there are any projectslist slices
   const projectSlices = page.data.slices.filter((slice) => slice.slice_type === 'projectslist');
   const otherSlices = page.data.slices.filter((slice) => slice.slice_type !== 'projectslist');
@@ -42,8 +47,8 @@ export default async function Page({ params }: { params: Promise<Params> }) {
       {/* Render other slices first */}
       {otherSlices.length > 0 && <SliceZone slices={otherSlices} components={components} />}
       
-      {/* Render projects with wrapper if there are any */}
-      {projectSlices.length > 0 && <ProjectsListWrapper projects={projectSlices as Content.ProjectslistSlice[]} />}
+      {/* Tutti i progetti a scorrimento continuo */}
+      {projectSlices.length > 0 && <ProjectsFeed items={projectSlices as Content.ProjectslistSlice[]} />}
       
       <ISRDebug 
         pageType="dynamic" 

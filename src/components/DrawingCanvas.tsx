@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import { useEffect, useRef, useState, useCallback } from 'react';
-import { getStroke } from 'perfect-freehand';
+import { useEffect, useRef, useState, useCallback } from "react";
+import { getStroke } from "perfect-freehand";
 
 type Point = [number, number, number]; // x, y, pressure
 
@@ -14,7 +14,7 @@ function getSvgPathFromStroke(points: number[][], closed = true): string {
   const len = points.length;
 
   if (len < 4) {
-    return '';
+    return "";
   }
 
   let a = points[0];
@@ -30,7 +30,7 @@ function getSvgPathFromStroke(points: number[][], closed = true): string {
   }
 
   if (closed) {
-    result += 'Z';
+    result += "Z";
   }
 
   return result;
@@ -67,15 +67,15 @@ const DrawingCanvas = () => {
   useEffect(() => {
     const animate = () => {
       const currentTime = Date.now();
-      
+
       if (lastInputTimeRef.current > 0 && strokes.length > 0) {
         const timeSinceLastInput = currentTime - lastInputTimeRef.current;
-        
+
         if (timeSinceLastInput > fadeDelay) {
           const fadeProgress = (timeSinceLastInput - fadeDelay) / fadeDuration;
           const newOpacity = Math.max(0, 1 - fadeProgress);
           setOpacity(newOpacity);
-          
+
           if (newOpacity <= 0) {
             setStrokes([]);
             lastInputTimeRef.current = 0;
@@ -85,7 +85,7 @@ const DrawingCanvas = () => {
           setOpacity(1);
         }
       }
-      
+
       animationFrameRef.current = requestAnimationFrame(animate);
     };
 
@@ -100,23 +100,23 @@ const DrawingCanvas = () => {
 
   // Disabilita scrolling per permettere il disegno su mobile
   useEffect(() => {
-    document.body.style.overflow = 'hidden';
-    document.body.style.touchAction = 'none';
-    document.documentElement.style.overflow = 'hidden';
-    document.documentElement.style.touchAction = 'none';
-    
+    document.body.style.overflow = "hidden";
+    document.body.style.touchAction = "none";
+    document.documentElement.style.overflow = "hidden";
+    document.documentElement.style.touchAction = "none";
+
     return () => {
-      document.body.style.overflow = '';
-      document.body.style.touchAction = '';
-      document.documentElement.style.overflow = '';
-      document.documentElement.style.touchAction = '';
+      document.body.style.overflow = "";
+      document.body.style.touchAction = "";
+      document.documentElement.style.overflow = "";
+      document.documentElement.style.touchAction = "";
     };
   }, []);
 
   // Gestione eventi
   const handlePointerDown = useCallback((e: PointerEvent) => {
     if (e.button !== 0) return; // Solo click sinistro
-    
+
     lastInputTimeRef.current = Date.now();
     setOpacity(1);
     setCurrentStroke({
@@ -126,7 +126,7 @@ const DrawingCanvas = () => {
 
   const handlePointerMove = useCallback((e: PointerEvent) => {
     if (e.buttons !== 1) return;
-    
+
     setCurrentStroke((prev) => {
       if (!prev) return null;
       lastInputTimeRef.current = Date.now();
@@ -148,28 +148,36 @@ const DrawingCanvas = () => {
 
   // Event listeners
   useEffect(() => {
-    window.addEventListener('pointerdown', handlePointerDown);
-    window.addEventListener('pointermove', handlePointerMove);
-    window.addEventListener('pointerup', handlePointerUp);
+    window.addEventListener("pointerdown", handlePointerDown);
+    window.addEventListener("pointermove", handlePointerMove);
+    window.addEventListener("pointerup", handlePointerUp);
 
     return () => {
-      window.removeEventListener('pointerdown', handlePointerDown);
-      window.removeEventListener('pointermove', handlePointerMove);
-      window.removeEventListener('pointerup', handlePointerUp);
+      window.removeEventListener("pointerdown", handlePointerDown);
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", handlePointerUp);
     };
   }, [handlePointerDown, handlePointerMove, handlePointerUp]);
 
   // Genera i path SVG per tutti gli stroke salvati
   const strokePaths = strokes.map((stroke, index) => {
-    const outlinePoints = getStroke(stroke.points, { ...strokeOptions, last: true });
+    const outlinePoints = getStroke(stroke.points, {
+      ...strokeOptions,
+      last: true,
+    });
     const pathData = getSvgPathFromStroke(outlinePoints);
-    return <path key={index} d={pathData} style={{ fill: "var(--color-accent)" }} />;
+    return (
+      <path key={index} d={pathData} style={{ fill: "var(--color-accent)" }} />
+    );
   });
 
   // Genera il path per lo stroke corrente
   let currentPath = null;
   if (currentStroke && currentStroke.points.length > 1) {
-    const outlinePoints = getStroke(currentStroke.points, { ...strokeOptions, last: false });
+    const outlinePoints = getStroke(currentStroke.points, {
+      ...strokeOptions,
+      last: false,
+    });
     const pathData = getSvgPathFromStroke(outlinePoints);
     currentPath = <path d={pathData} style={{ fill: "var(--color-accent)" }} />;
   }
@@ -177,20 +185,18 @@ const DrawingCanvas = () => {
   return (
     <svg
       style={{
-        position: 'fixed',
+        position: "fixed",
         top: 0,
         left: 0,
-        width: '100vw',
-        height: '100vh',
+        width: "100vw",
+        height: "100vh",
         zIndex: 9998,
-        pointerEvents: 'none',
+        pointerEvents: "none",
         opacity: currentStroke ? 1 : opacity,
-        mixBlendMode: 'difference',
+        mixBlendMode: "difference",
       }}
     >
-      <g style={{ opacity: opacity }}>
-        {strokePaths}
-      </g>
+      <g style={{ opacity: opacity }}>{strokePaths}</g>
       {currentPath}
     </svg>
   );

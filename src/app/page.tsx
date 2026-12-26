@@ -8,7 +8,7 @@ import { getHomepage } from "@/prismicio";
 import { components } from "@/slices";
 import Header from "@/components/header";
 import ISRDebug from "@/components/ISRDebug";
-import ProjectsListWrapper from "@/components/ProjectsListWrapper";
+import ProjectsFeed from "@/components/ProjectsFeed";
 import DrawingCanvasWrapper from "@/components/DrawingCanvasWrapper";
 import DrawHint from "@/components/DrawHint";
 
@@ -49,7 +49,7 @@ export default async function Home() {
       {otherSlices.length > 0 && <SliceZone slices={otherSlices} components={components} />}
       
       {/* Render projects with wrapper if there are any */}
-      {projectSlices.length > 0 && <ProjectsListWrapper projects={projectSlices as Content.ProjectslistSlice[]} />}
+      {projectSlices.length > 0 && <ProjectsFeed items={projectSlices as Content.ProjectslistSlice[]} />}
       
       <ISRDebug 
         pageType="homepage" 

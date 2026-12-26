@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import dynamic from 'next/dynamic';
+import dynamic from "next/dynamic";
 
-const DrawingCanvas = dynamic(() => import('./DrawingCanvas'), {
+const DrawingCanvas = dynamic(() => import("./DrawingCanvas"), {
   ssr: false,
 });
 

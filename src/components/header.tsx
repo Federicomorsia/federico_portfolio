@@ -6,43 +6,43 @@ import { HeaderSlice } from "../../prismicio-types";
 
 const Header: FC = async () => {
   const client = createClient();
-  
+
   try {
     const home = await client.getByUID("page", "home");
     const headerSlice = home.data.slices.find(
-      (slice) => slice.slice_type === 'header'
+      (slice) => slice.slice_type === "header",
     ) as HeaderSlice | undefined;
-    
+
     if (!headerSlice) {
       return null;
     }
 
     return (
-      <header style={{ mixBlendMode: 'difference' }}>
+      <header style={{ mixBlendMode: "difference" }}>
         <PrismicRichText
           field={headerSlice.primary.RichText}
           components={{
             heading1: ({ children }) => (
-              <h1 className="text-display text-primary font-sans">
+              <h1 className="font-sans text-display text-primary">
                 {children}
               </h1>
             ),
             hyperlink: ({ node, children }) => (
-              <PrismicNextLink 
+              <PrismicNextLink
                 field={node.data}
-                className="underline underline-offset-2 text-primary hover:text-accent"
+                className="text-primary underline underline-offset-2 hover:text-accent"
               >
                 {children}
               </PrismicNextLink>
-            )
+            ),
           }}
         />
       </header>
     );
   } catch (error) {
-    console.error('Error loading header:', error);
+    console.error("Error loading header:", error);
     return null;
   }
 };
 
-export default Header
+export default Header;

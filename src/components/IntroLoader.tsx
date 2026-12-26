@@ -37,7 +37,8 @@ export const INTRO_STORAGE_KEY = "fm-intro";
 export const introBootScript = `try{var f=/[?&]intro(=|&|$)/.test(location.search);document.documentElement.classList.add(!f&&sessionStorage.getItem("${INTRO_STORAGE_KEY}")?"intro-seen":"intro-playing")}catch(e){document.documentElement.classList.add("intro-seen")}`;
 
 /** Molla smorzata criticamente (senza rimbalzo) da 0 a 1 */
-const springIn = (t: number) => 1 - (1 + SCALE_IN_SPEED * t) * Math.exp(-SCALE_IN_SPEED * t);
+const springIn = (t: number) =>
+  1 - (1 + SCALE_IN_SPEED * t) * Math.exp(-SCALE_IN_SPEED * t);
 const easeInCubic = (x: number) => x * x * x;
 const easeInOutSine = (x: number) => -(Math.cos(Math.PI * x) - 1) / 2;
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
@@ -69,7 +70,9 @@ export default function IntroLoader() {
       sessionStorage.setItem(INTRO_STORAGE_KEY, "1");
     } catch {}
 
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
     let raf = 0;
     let cancelled = false;
 
@@ -79,7 +82,8 @@ export default function IntroLoader() {
       const p = Math.min(FRAMES - 1, Math.max(0, position));
       const i = Math.floor(p);
       const next = Math.min(FRAMES - 1, i + 1);
-      if (frameA.current) frameA.current.style.backgroundPosition = framePosition(i);
+      if (frameA.current)
+        frameA.current.style.backgroundPosition = framePosition(i);
       if (frameB.current) {
         frameB.current.style.backgroundPosition = framePosition(next);
         frameB.current.style.opacity = String(p - i);
@@ -105,7 +109,8 @@ export default function IntroLoader() {
         } else {
           // Compare da zero con una molla; esce accelerando mentre la rotazione rallenta
           const scale =
-            springIn(Math.max(0, t)) * (1 - easeInCubic(clamp01((t - EXIT_START) / EXIT_DURATION)));
+            springIn(Math.max(0, t)) *
+            (1 - easeInCubic(clamp01((t - EXIT_START) / EXIT_DURATION)));
           head.style.transform = `scale(${scale})`;
 
           // Testi: si cancellano mentre la faccia si rimpicciolisce
@@ -117,7 +122,9 @@ export default function IntroLoader() {
           const phase = clamp01((t - SWAY_START) / SWAY_DURATION);
           setFrame((FRAMES - 1) * easeInOutSine(phase));
 
-          el.style.opacity = String(1 - clamp01((t - FADE_START) / FADE_DURATION));
+          el.style.opacity = String(
+            1 - clamp01((t - FADE_START) / FADE_DURATION),
+          );
         }
 
         if (t < total) raf = requestAnimationFrame(tick);
@@ -129,7 +136,10 @@ export default function IntroLoader() {
     // Si parte quando l'immagine è pronta (o dopo MAX_IMAGE_WAIT)
     const img = new Image();
     img.src = FACE_SRC;
-    Promise.race([img.decode().catch(() => undefined), wait(MAX_IMAGE_WAIT)]).then(() => {
+    Promise.race([
+      img.decode().catch(() => undefined),
+      wait(MAX_IMAGE_WAIT),
+    ]).then(() => {
       if (!cancelled) run();
     });
 
@@ -167,9 +177,12 @@ export default function IntroLoader() {
     <div
       ref={root}
       aria-hidden="true"
-      className="intro fixed inset-0 z-[10000] flex items-center justify-center gap-[10px] px-4 sm:gap-8 sm:px-8 bg-background font-sans text-small"
+      className="intro fixed inset-0 z-[10000] flex items-center justify-center gap-[10px] bg-background px-4 font-sans text-small sm:gap-8 sm:px-8"
     >
-      <span className="intro-word intro-word-left text-primary" style={wordStyle(0.2, 15)}>
+      <span
+        className="intro-word intro-word-left text-primary"
+        style={wordStyle(0.2, 15)}
+      >
         Federico Morsia
       </span>
       <div
@@ -178,7 +191,11 @@ export default function IntroLoader() {
         style={{ aspectRatio: `${FRAME_W} / ${FRAME_H}` }}
       >
         <div ref={frameA} className="intro-frame" style={layerStyle} />
-        <div ref={frameB} className="intro-frame" style={{ ...layerStyle, opacity: 0 }} />
+        <div
+          ref={frameB}
+          className="intro-frame"
+          style={{ ...layerStyle, opacity: 0 }}
+        />
       </div>
       <span className="intro-word text-primary" style={wordStyle(0.2, 9)}>
         Portfolio

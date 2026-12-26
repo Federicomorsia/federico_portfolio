@@ -5,7 +5,11 @@ import { PRESETS, fromVisible, toVisible, type Theme } from "@/lib/theme";
 
 type Visible = { background: string; text: string; accent: string };
 
-const VARS = ["--color-background", "--color-primary", "--color-accent"] as const;
+const VARS = [
+  "--color-background",
+  "--color-primary",
+  "--color-accent",
+] as const;
 
 const toVisibleSet = (t: Theme): Visible => ({
   background: t.background,
@@ -27,14 +31,20 @@ function applyTheme(root: HTMLElement | null | undefined, theme: Theme) {
 }
 
 export default function ThemeStudio({ initialTheme }: { initialTheme: Theme }) {
-  const [colors, setColors] = useState<Visible>(() => toVisibleSet(initialTheme));
+  const [colors, setColors] = useState<Visible>(() =>
+    toVisibleSet(initialTheme),
+  );
   const [saved, setSaved] = useState<Theme>(initialTheme);
-  const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">(
+    "idle",
+  );
   const frame = useRef<HTMLIFrameElement>(null);
 
   const theme = toTheme(colors);
   const dirty = JSON.stringify(theme) !== JSON.stringify(saved);
-  const activePreset = PRESETS.find((p) => JSON.stringify(p.theme) === JSON.stringify(theme));
+  const activePreset = PRESETS.find(
+    (p) => JSON.stringify(p.theme) === JSON.stringify(theme),
+  );
 
   // Anteprima dal vivo su questa pagina e nell'iframe del sito
   useEffect(() => {
@@ -44,7 +54,8 @@ export default function ThemeStudio({ initialTheme }: { initialTheme: Theme }) {
 
   // Uscendo dalla pagina si torna ai colori salvati nell'HTML
   useEffect(
-    () => () => VARS.forEach((v) => document.documentElement.style.removeProperty(v)),
+    () => () =>
+      VARS.forEach((v) => document.documentElement.style.removeProperty(v)),
     [],
   );
 
@@ -66,7 +77,7 @@ export default function ThemeStudio({ initialTheme }: { initialTheme: Theme }) {
   }
 
   const field = (key: keyof Visible, label: string) => (
-    <label className="flex items-center gap-3 cursor-pointer">
+    <label className="flex cursor-pointer items-center gap-3">
       <input
         type="color"
         value={colors[key].toLowerCase()}
@@ -85,13 +96,17 @@ export default function ThemeStudio({ initialTheme }: { initialTheme: Theme }) {
   return (
     <div className="flex flex-col gap-8 text-sm md:text-base">
       <div style={{ mixBlendMode: "difference" }} className="text-primary">
-        <h1 className="text-2xl md:text-3xl mb-2">Mood room</h1>
+        <h1 className="mb-2 text-2xl md:text-3xl">Mood room</h1>
         <p className="opacity-70">
-          I colori sono quelli che si vedono a schermo. Salva per applicarli al sito.
+          I colori sono quelli che si vedono a schermo. Salva per applicarli al
+          sito.
         </p>
       </div>
 
-      <div className="flex flex-wrap gap-4" style={{ mixBlendMode: "difference" }}>
+      <div
+        className="flex flex-wrap gap-4"
+        style={{ mixBlendMode: "difference" }}
+      >
         {PRESETS.map((preset) => (
           <button
             key={preset.id}
@@ -100,7 +115,9 @@ export default function ThemeStudio({ initialTheme }: { initialTheme: Theme }) {
               setStatus("idle");
             }}
             className={`underline underline-offset-2 ${
-              activePreset?.id === preset.id ? "text-accent" : "text-primary hover:text-accent"
+              activePreset?.id === preset.id
+                ? "text-accent"
+                : "text-primary hover:text-accent"
             }`}
           >
             {preset.name}
@@ -114,11 +131,14 @@ export default function ThemeStudio({ initialTheme }: { initialTheme: Theme }) {
         {field("accent", "Accent")}
       </div>
 
-      <div className="flex items-center gap-4" style={{ mixBlendMode: "difference" }}>
+      <div
+        className="flex items-center gap-4"
+        style={{ mixBlendMode: "difference" }}
+      >
         <button
           onClick={save}
           disabled={!dirty || status === "saving"}
-          className="underline underline-offset-2 text-primary hover:text-accent disabled:no-underline disabled:opacity-50"
+          className="text-primary underline underline-offset-2 hover:text-accent disabled:no-underline disabled:opacity-50"
         >
           {status === "saving" ? "Salvo…" : "Salva tema"}
         </button>
@@ -133,8 +153,10 @@ export default function ThemeStudio({ initialTheme }: { initialTheme: Theme }) {
         ref={frame}
         src="/"
         title="Anteprima del sito"
-        onLoad={() => applyTheme(frame.current?.contentDocument?.documentElement, theme)}
-        className="w-full h-[70vh] border border-current opacity-100"
+        onLoad={() =>
+          applyTheme(frame.current?.contentDocument?.documentElement, theme)
+        }
+        className="h-[70vh] w-full border border-current opacity-100"
       />
     </div>
   );
