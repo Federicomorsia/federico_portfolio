@@ -176,6 +176,7 @@ const ProjectsFeed: FC<ProjectsFeedProps> = async ({ items }) => {
                   isText,
                 ).length;
                 const even = isText(block) && paragraphNumber % 2 === 0;
+                const first = isText(block) && paragraphNumber === 1;
                 return (
                   <div key={b} className="col-span-4">
                     <PrismicRichText
@@ -183,8 +184,15 @@ const ProjectsFeed: FC<ProjectsFeedProps> = async ({ items }) => {
                       components={{
                         paragraph: ({ children }) => (
                           <p
-                            className={`mb-4 break-words text-display text-primary ${even ? EVEN_PARAGRAPH : ""}`}
+                            className={`relative mb-4 break-words text-display text-primary ${even ? EVEN_PARAGRAPH : ""}`}
                           >
+                            {/* Rettangolino sul bordo sinistro della pagina, all'altezza della prima riga */}
+                            {first && (
+                              <span
+                                aria-hidden
+                                className="absolute -left-4 top-[0.17em] h-[0.87em] w-2 bg-primary md:-left-8 md:w-3"
+                              />
+                            )}
                             {children}
                           </p>
                         ),
